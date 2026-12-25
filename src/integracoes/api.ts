@@ -1,7 +1,9 @@
+import { Platform } from 'react-native';
 import type { Materia } from '@/features/materias/materias.types';
 import type { Atividade } from '@/features/agenda/calendario';
+import { resolverEndereco } from './endereco';
 
-const endereco = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8080';
+const endereco = resolverEndereco(process.env.EXPO_PUBLIC_API_URL);
 export type Estudante = {
   matricula: string;
   nome: string;
@@ -10,7 +12,13 @@ export type Estudante = {
   campus: string;
   periodo: string;
 };
-type Configuracao = { clientId: string; retorno: string; escopos: string };
+type Configuracao = {
+  clientId: string;
+  retorno: string;
+  retornoMovel?: string;
+  aplicativo?: string;
+  escopos: string;
+};
 
 export class ErroApi extends Error {
   constructor(
@@ -35,7 +43,12 @@ async function solicitar<T>(
     },
     body: dados ? JSON.stringify(dados) : undefined,
   }).catch(() => {
-    throw new ErroApi(0, 'Não foi possível conectar ao servidor.');
+    throw new ErroApi(
+      0,
+      __DEV__
+        ? `Não foi possível conectar a ${endereco}. Confira a rede e o backend.`
+        : 'Não foi possível conectar ao servidor.',
+    );
   });
   if (!resposta.ok) {
     const erro = await resposta.json().catch(() => null);
@@ -54,7 +67,11 @@ async function solicitar<T>(
 export const api = {
   configuracao: () => solicitar<Configuracao>('/auth/config'),
   login: (codigo: string, verificador: string) =>
-    solicitar<{ token: string }>('/auth/login', undefined, 'POST', { codigo, verificador }),
+    solicitar<{ token: string }>('/auth/login', undefined, 'POST', {
+      codigo,
+      verificador,
+      movel: Platform.OS !== 'web',
+    }),
   sair: (token: string) => solicitar<void>('/auth/logout', token, 'POST'),
   perfil: (token: string) => solicitar<Estudante>('/perfil', token),
   materias: (token: string) => solicitar<Materia[]>('/materias', token),
