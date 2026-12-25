@@ -107,7 +107,7 @@ export function EditorAtividade({ item, data, fechar }: Props) {
                 />
               ))}
             </View>
-            {erro && (
+            {erro.length > 0 && (
               <Text accessibilityRole="alert" style={[tipo.legenda, { color: cores.perigo }]}>
                 {erro}
               </Text>
