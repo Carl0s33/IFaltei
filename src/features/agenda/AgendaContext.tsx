@@ -1,17 +1,21 @@
 import { createContext, useContext, useState, type PropsWithChildren } from 'react';
-import { compromissos } from '@/mocks/atividades';
+import { useSessao } from '../autenticacao/AuthContext';
+import { api } from '@/integracoes/api';
 import type { Atividade } from './calendario';
 function useEstadoAgenda() {
-  const [atividades, definir] = useState(compromissos);
+  const sessao = useSessao();
+  const [atividades, definir] = useState(sessao.atividades);
   const [lembretes, alternarLembretes] = useState(true);
-  function salvar(item: Atividade) {
+  async function salvar(dados: Atividade) {
+    const item = await api.salvar(sessao.token, dados);
     definir((lista) =>
       [...lista.filter((a) => a.id !== item.id), item].sort((a, b) =>
         (a.data + a.hora).localeCompare(b.data + b.hora),
       ),
     );
   }
-  function excluir(id: string) {
+  async function excluir(id: string) {
+    await api.excluir(sessao.token, id);
     definir((lista) => lista.filter((a) => a.id !== id));
   }
   return { atividades, lembretes, alternarLembretes, salvar, excluir };

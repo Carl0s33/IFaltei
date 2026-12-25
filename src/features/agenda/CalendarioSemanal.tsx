@@ -4,9 +4,8 @@ import { useTema } from '@/theme/TemaContext';
 import { tipo, fontes } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
 import { Icone } from '@/ui/Icone';
-import { hoje } from '@/mocks/atividades';
 import { useAgenda } from './AgendaContext';
-import { nomeMes, deslocar, porExtenso } from './calendario';
+import { hoje, nomeMes, deslocar, porExtenso } from './calendario';
 const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 type Props = { data: string; semana: string[]; unico: boolean; selecionar: (dia: string) => void };
 export function CalendarioSemanal({ data, semana, unico, selecionar }: Props) {
@@ -87,7 +86,7 @@ export function CalendarioSemanal({ data, semana, unico, selecionar }: Props) {
               onPress={() => selecionar(dia)}
             >
               <Text style={[styles.diaSemana, { color: cor }]}>
-                {dia === hoje ? 'hoje' : dias[i]}
+                {dia === hoje() ? 'hoje' : dias[i]}
               </Text>
               <Text style={[tipo.numero, { color: cor }]}>{Number(dia.slice(-2))}</Text>
               <View style={styles.pontos}>

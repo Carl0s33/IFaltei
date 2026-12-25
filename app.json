@@ -3,7 +3,12 @@
     "name": "IFaltei",
     "slug": "ifaltei",
     "scheme": "ifaltei",
-    "plugins": ["expo-router", "expo-font", "expo-status-bar"],
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-status-bar",
+      "expo-web-browser"
+    ],
     "web": {
       "bundler": "metro"
     }

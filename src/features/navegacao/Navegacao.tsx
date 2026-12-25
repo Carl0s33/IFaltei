@@ -2,12 +2,20 @@ import { Slot, router, usePathname } from 'expo-router';
 import { View, StyleSheet } from 'react-native';
 import { Cabecalho } from '@/ui/Cabecalho';
 import { useTema } from '@/theme/TemaContext';
-import { estudante } from '@/mocks/estudante';
-import { useAgenda } from '../agenda/AgendaContext';
+import { useSessao } from '@/features/autenticacao/AuthContext';
+import { useAgenda, ProvedorAgenda } from '../agenda/AgendaContext';
 import { BarraAbas } from './BarraAbas';
 export function Navegacao() {
+  return (
+    <ProvedorAgenda>
+      <ConteudoAbas />
+    </ProvedorAgenda>
+  );
+}
+function ConteudoAbas() {
   const { cores } = useTema();
   const caminho = usePathname();
+  const { estudante } = useSessao();
   const { atividades, lembretes } = useAgenda();
   return (
     <View style={[styles.tela, { backgroundColor: cores.fundo }]}>

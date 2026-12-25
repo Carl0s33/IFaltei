@@ -2,13 +2,14 @@ import { FlatList, View, Text, StyleSheet } from 'react-native';
 import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
 import { Filtro } from '@/ui/Filtro';
-import { estudante } from '@/mocks/estudante';
+import { useSessao } from '@/features/autenticacao/AuthContext';
 import { AvisoInstitucional } from '@/shared/AvisoInstitucional';
 import { useTema } from '@/theme/TemaContext';
 import { CardMateria } from './CardMateria';
 import { useMaterias, filtros } from './useMaterias';
 export function TelaMaterias() {
   const { cores } = useTema();
+  const { estudante } = useSessao();
   const { visiveis, filtro, selecionar } = useMaterias();
   const legenda = [tipo.corpo, { color: cores.secundario }];
   return (
@@ -19,7 +20,7 @@ export function TelaMaterias() {
       ListHeaderComponent={
         <View style={styles.topo}>
           <Text style={[tipo.titulo, { color: cores.texto }]}>Matérias</Text>
-          <Text style={legenda}>Período {estudante.periodo} · dados de exemplo, só para ler</Text>
+          <Text style={legenda}>Período {estudante.periodo} · somente leitura</Text>
           <View style={styles.filtros}>
             {filtros.map((nome) => (
               <Filtro
@@ -32,6 +33,7 @@ export function TelaMaterias() {
           </View>
         </View>
       }
+      ListEmptyComponent={<Text style={legenda}>Nenhuma matéria neste filtro.</Text>}
       renderItem={({ item }) => <CardMateria materia={item} />}
       ListFooterComponent={
         <View style={styles.rodape}>

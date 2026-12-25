@@ -1,5 +1,5 @@
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
+import { useLogin } from './useLogin';
 import { useTema } from '@/theme/TemaContext';
 import { tipo, fontes } from '@/theme/tipografia';
 import { Botao } from '@/ui/Botao';
@@ -7,6 +7,7 @@ import { AlternarTema } from '@/ui/AlternarTema';
 import { Icone } from '@/ui/Icone';
 export function TelaLogin() {
   const { cores } = useTema();
+  const { entrar, erro, texto } = useLogin();
   return (
     <ScrollView style={{ backgroundColor: cores.fundo }} contentContainerStyle={styles.tela}>
       <View style={styles.tema}>
@@ -20,7 +21,12 @@ export function TelaLogin() {
         </Text>
       </View>
       <View style={styles.rodape}>
-        <Botao texto="Entrar com SUAP" redondo aoPressionar={() => router.replace('/materias')} />
+        {erro && (
+          <Text accessibilityRole="alert" style={[styles.aviso, { color: cores.perigo }]}>
+            {erro}
+          </Text>
+        )}
+        <Botao texto={texto} redondo aoPressionar={entrar} />
         <Text style={[styles.aviso, { color: cores.secundario }]}>
           Você digita a senha na página do SUAP. O app não tem acesso a ela.
         </Text>

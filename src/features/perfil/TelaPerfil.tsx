@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
 import { useTema } from '@/theme/TemaContext';
 import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
 import { Avatar } from '@/ui/Avatar';
 import { Botao } from '@/ui/Botao';
 import { AvisoInstitucional } from '@/shared/AvisoInstitucional';
-import { estudante } from '@/mocks/estudante';
+import { useAuth, useSessao } from '../autenticacao/AuthContext';
 import { useAgenda } from '../agenda/AgendaContext';
 import { OpcaoPerfil } from './OpcaoPerfil';
 export function TelaPerfil() {
@@ -16,9 +15,8 @@ export function TelaPerfil() {
   const [confirmando, confirmar] = useState(false);
   const bloco = [styles.bloco, { backgroundColor: cores.superficie, borderColor: cores.linha }];
   const texto = [tipo.corpo, { color: cores.secundario }];
-  function sair() {
-    router.replace('/');
-  }
+  const { estudante } = useSessao();
+  const { sair } = useAuth();
   return (
     <ScrollView contentContainerStyle={base.conteudo}>
       <View style={styles.perfil}>
@@ -49,7 +47,9 @@ export function TelaPerfil() {
       </View>
       {confirmando && (
         <View style={base.bloco}>
-          <Text style={texto}>Descartar as alterações da demonstração e sair?</Text>
+          <Text style={texto}>
+            Limpar a sessão deste aparelho e sair? A agenda continuará no servidor.
+          </Text>
           <Botao
             texto="Apagar e sair"
             aoPressionar={() => {
@@ -61,7 +61,7 @@ export function TelaPerfil() {
         </View>
       )}
       <Text style={[styles.aviso, { color: cores.secundario }]}>
-        Seus compromissos ficam só neste aparelho.{'\n'}App não oficial do IFRN.
+        Seus compromissos ficam na sua conta do IFaltei.
       </Text>
       <AvisoInstitucional />
     </ScrollView>

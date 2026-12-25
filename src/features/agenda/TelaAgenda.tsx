@@ -1,6 +1,5 @@
 import { FlatList, Text, View, StyleSheet } from 'react-native';
 import { useState } from 'react';
-import { hoje } from '@/mocks/atividades';
 import { useTema } from '@/theme/TemaContext';
 import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
@@ -11,7 +10,7 @@ import { useAgenda } from './AgendaContext';
 import { CalendarioSemanal } from './CalendarioSemanal';
 import { CardAtividade } from './CardAtividade';
 import { EditorAtividade } from './EditorAtividade';
-import { obterSemana, porExtenso, type Atividade } from './calendario';
+import { hoje, obterSemana, porExtenso, type Atividade } from './calendario';
 export function TelaAgenda() {
   const { cores } = useTema();
   const { atividades } = useAgenda();

@@ -10,7 +10,8 @@ import {
   Platform,
   StyleSheet,
 } from 'react-native';
-import { materias } from '@/mocks/materias';
+import { useAuth, useSessao } from '../autenticacao/AuthContext';
+import { ErroApi } from '@/integracoes/api';
 import { tipo } from '@/theme/tipografia';
 import { useTema } from '@/theme/TemaContext';
 import { base } from '@/ui/estilos';
@@ -22,6 +23,9 @@ type Props = { item: Atividade | 'nova'; data: string; fechar: () => void };
 export function EditorAtividade({ item, data, fechar }: Props) {
   const { cores } = useTema();
   const { salvar, excluir } = useAgenda();
+  const { materias } = useSessao();
+  const { sair } = useAuth();
+  const [ocupado, aguardar] = useState(false);
   const [valor, alterar] = useState<Atividade>(
     item === 'nova'
       ? {
@@ -30,18 +34,24 @@ export function EditorAtividade({ item, data, fechar }: Props) {
           tipo: 'Atividade',
           data,
           hora: '',
-          materia: materias[0].nome,
+          materia: materias[0]?.nome ?? '',
           feita: false,
         }
       : item,
   );
   const [erro, mostrarErro] = useState('');
-  function confirmar() {
-    if (!valor.titulo.trim()) return mostrarErro('Informe o título.');
-    if (valor.hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(valor.hora))
-      return mostrarErro('Informe a hora no formato HH:MM.');
-    salvar({ ...valor, id: valor.id || String(Date.now()), titulo: valor.titulo.trim() });
-    fechar();
+  async function executar(acao: () => Promise<void>) {
+    if (ocupado) return;
+    aguardar(true);
+    try {
+      await acao();
+      fechar();
+    } catch (e) {
+      if (e instanceof ErroApi && e.status === 401) return sair();
+      mostrarErro(e instanceof ErroApi ? e.message : 'Falha ao atualizar a agenda.');
+    } finally {
+      aguardar(false);
+    }
   }
   const campo = [styles.campo, { color: cores.texto, borderColor: cores.linha }];
   return (
@@ -75,7 +85,6 @@ export function EditorAtividade({ item, data, fechar }: Props) {
               placeholderTextColor={cores.secundario}
               style={campo}
               value={valor.hora}
-              maxLength={5}
               onChangeText={(hora) => alterar({ ...valor, hora })}
             />
             <View style={base.filtros}>
@@ -103,16 +112,16 @@ export function EditorAtividade({ item, data, fechar }: Props) {
                 {erro}
               </Text>
             )}
-            <Botao texto="Salvar" aoPressionar={confirmar} />
+            <Botao
+              texto={ocupado ? 'Aguarde…' : 'Salvar'}
+              aoPressionar={() => executar(() => salvar(valor))}
+            />
             {item !== 'nova' && (
               <View style={base.entre}>
                 <Pressable
                   style={styles.acao}
                   accessibilityRole="button"
-                  onPress={() => {
-                    salvar({ ...item, feita: !item.feita });
-                    fechar();
-                  }}
+                  onPress={() => executar(() => salvar({ ...item, feita: !item.feita }))}
                 >
                   <Text style={[tipo.rotulo, { color: cores.ciano }]}>
                     {item.feita ? 'Reabrir' : 'Concluir'}
@@ -121,10 +130,7 @@ export function EditorAtividade({ item, data, fechar }: Props) {
                 <Pressable
                   style={styles.acao}
                   accessibilityRole="button"
-                  onPress={() => {
-                    excluir(item.id);
-                    fechar();
-                  }}
+                  onPress={() => executar(() => excluir(item.id))}
                 >
                   <Text style={[tipo.rotulo, { color: cores.perigo }]}>Excluir</Text>
                 </Pressable>

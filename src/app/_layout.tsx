@@ -1,4 +1,5 @@
 import { Slot } from 'expo-router';
+import { ProvedorAuth } from '@/features/autenticacao/AuthContext';
 import { useFonts } from 'expo-font';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
@@ -21,7 +22,9 @@ export default function Layout() {
   return (
     <ProvedorTema>
       <AreaSegura>
-        <Slot />
+        <ProvedorAuth>
+          <Slot />
+        </ProvedorAuth>
       </AreaSegura>
     </ProvedorTema>
   );

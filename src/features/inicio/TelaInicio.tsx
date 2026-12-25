@@ -4,16 +4,15 @@ import { useTema } from '@/theme/TemaContext';
 import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
 import { Botao } from '@/ui/Botao';
-import { estudante } from '@/mocks/estudante';
-import { materias } from '@/mocks/materias';
+import { useSessao } from '@/features/autenticacao/AuthContext';
 import { AvisoInstitucional } from '@/shared/AvisoInstitucional';
 import { CardMateria } from '../materias/CardMateria';
-import { calcularFaltas } from '../materias/calculoFaltas';
 import { useAgenda } from '../agenda/AgendaContext';
 export function TelaInicio() {
   const { cores } = useTema();
   const { atividades } = useAgenda();
-  const alertas = materias.filter((item) => calcularFaltas(item).situacao !== 'Seguro');
+  const { estudante, materias } = useSessao();
+  const alertas = materias.filter((item) => item.situacao !== 'Seguro');
   const pendentes = atividades.filter((item) => !item.feita).length;
   return (
     <ScrollView contentContainerStyle={[base.conteudo, base.bloco]}>
@@ -21,7 +20,7 @@ export function TelaInicio() {
         Olá, {estudante.nome.split(' ')[0]}!
       </Text>
       <Text style={[tipo.corpo, { color: cores.secundario }]}>
-        Período {estudante.periodo} · dados de exemplo
+        Período {estudante.periodo} · SUAP
       </Text>
       <Text style={[tipo.subtitulo, { color: cores.texto }]}>Alertas de faltas</Text>
       <View style={base.bloco}>

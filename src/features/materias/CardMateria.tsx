@@ -3,11 +3,10 @@ import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
 import { useTema } from '@/theme/TemaContext';
 import { BarraFaltas } from './BarraFaltas';
-import { calcularFaltas } from './calculoFaltas';
 import type { Materia } from './materias.types';
 export function CardMateria({ materia }: { materia: Materia }) {
   const { cores } = useTema();
-  const { restantes, situacao } = calcularFaltas(materia);
+  const { restantes, situacao } = materia;
   const { limite, registradas, nome } = materia;
   const seguro = situacao === 'Seguro';
   const [fundo, cor] = {

@@ -9,7 +9,7 @@
 
 O IFaltei ajuda estudantes do IFRN a acompanhar as faltas por disciplina e organizar provas e atividades. A barra de cada matéria mostra quantas faltas já foram usadas e quantas ainda restam.
 
-> **Demonstração com dados fictícios.** O IFaltei é independente do IFRN. O SUAP continua sendo a fonte oficial. O botão de entrada abre a demonstração local, sem solicitar senha ou acessar uma conta.
+> **Integração em validação.** Aplicativo independente do IFRN. A entrada usa a página oficial do SUAP e exige um backend configurado. Nunca informe a senha ao IFaltei.
 
 ## Telas
 
@@ -17,11 +17,11 @@ O IFaltei ajuda estudantes do IFRN a acompanhar as faltas por disciplina e organ
 |:---:|:---:|:---:|:---:|
 | [![Boas-vindas com o logotipo do IFaltei e entrada pelo SUAP](docs/imagens/boas-vindas.png)](docs/imagens/boas-vindas.png) | [![Disciplinas com barras de faltas e filtros de situação](docs/imagens/materias.png)](docs/imagens/materias.png) | [![Calendário semanal com prova e atividade no dia 25](docs/imagens/agenda.png)](docs/imagens/agenda.png) | [![Dados de Ana Costa e preferências do perfil](docs/imagens/perfil.png)](docs/imagens/perfil.png) |
 
-Capturas do aplicativo no Expo Web em 412 × 917. Clique em uma tela para ampliá-la.
+Capturas da versão de demonstração em 412 × 917, com dados fictícios. A versão integrada usa o período e a agenda da conta autenticada.
 
 ## Como executar
 
-Use Node.js 24 ou 26, npm e Git. A demonstração funciona sem servidor próprio, chaves ou arquivo de ambiente.
+Use Node.js 24 ou 26, npm e Git. O servidor fica no repositório privado [IFaltei-Backend](https://github.com/Carl0s33/IFaltei-Backend). Inicie o backend antes de abrir o app. Configure `EXPO_PUBLIC_API_URL` em `.env.local` conforme [o exemplo](.env.example). O valor padrão é `http://localhost:8080`. Nunca coloque segredos OAuth em variáveis públicas.
 
 ```bash
 git clone https://github.com/Carl0s33/IFaltei.git
@@ -30,22 +30,21 @@ npm ci
 npm start
 ```
 
-No terminal do Expo, pressione **w** para abrir no navegador, **a** para Android ou **i** para o simulador de iOS no macOS. Para testar em um aparelho, use uma versão do Expo Go compatível com o SDK 58 e leia o QR code do terminal.
+Pressione **w** para usar o navegador. A origem do frontend e o retorno OAuth precisam coincidir com o cadastro no SUAP. Para desenvolvimento local na Web, use `http://localhost:8081` e cadastre a URL de retorno exatamente como configurada no backend.
 
-## Roteiro da demonstração
+Para Android e iOS, use uma build de desenvolvimento com o esquema `ifaltei`, uma API HTTPS acessível pelo aparelho e um retorno cadastrado como `ifaltei://login`. O endereço localhost no aparelho aponta para o próprio celular.
 
-1. Toque em **Entrar com SUAP** para abrir o boletim fictício de Ana Costa no período 2026.2.
-2. Em **Matérias**, escolha **Limite** para ver Redes de Computadores. Volte a **Todas** para comparar as quatro disciplinas.
-3. Em **Agenda**, toque novamente no dia selecionado para exibir a semana inteira. As setas mudam de semana. Toque no mês para escolher outro mês.
-4. Selecione um dia e use **Nova atividade**. Escolha prova ou atividade, informe o título, a disciplina e, se quiser, a hora. Toque em um compromisso para editar, concluir, reabrir ou excluir.
-5. Em **Perfil**, alterne o tema e os lembretes. O sino abre a agenda e o indicador mostra pendências quando os lembretes estão ativos.
-6. Em **Início**, consulte as matérias em alerta e a quantidade de compromissos pendentes.
+## Fluxo de uso
 
-A data de referência é **25 de dezembro de 2026**, para reproduzir o calendário do design. Os compromissos ficam em memória durante a sessão. Sair da conta ou recarregar restaura os exemplos. O controle de lembretes ainda não agenda notificações no dispositivo.
+1. Toque em **Entrar com SUAP**. A autorização ocorre no navegador com OAuth2 e PKCE.
+2. O backend troca o código, identifica o estudante e consulta o boletim do período mais recente. O app recebe uma sessão temporária, mantida apenas em memória.
+3. Em **Matérias**, filtre as disciplinas pelos avisos calculados no servidor.
+4. Em **Agenda**, selecione uma data e use **Nova atividade**. Toque em um compromisso para editar, concluir, reabrir ou excluir. O servidor valida cada operação e mantém os registros por estudante.
+5. Em **Perfil**, alterne o tema ou encerre a sessão. Sair limpa os dados em memória e mantém os compromissos no servidor. Os lembretes ainda não geram notificações no aparelho.
 
 ## Como as faltas são calculadas
 
-As disciplinas de exemplo já têm um limite definido. Cada quadradinho representa uma falta permitida. A quantidade restante é a diferença entre o limite e as faltas registradas, com mínimo de zero.
+O servidor estima o limite com 25% da carga horária, arredondando para baixo. Cada quadradinho representa uma falta permitida. A API informa a quantidade restante e o status.
 
 | Situação | Percentual do limite usado | Exemplo |
 | --- | --- | --- |
@@ -61,24 +60,24 @@ Essas faixas são avisos do aplicativo. A hipótese de 25% da carga horária pre
 src/
 ├── app/             Rotas e layouts do Expo Router
 ├── features/
-│   ├── autenticacao/   Entrada simulada
+│   ├── autenticacao/   OAuth2 e sessão do IFaltei
 │   ├── inicio/         Resumo de alertas e pendências
-│   ├── materias/       Filtros, barras e cálculo de faltas
+│   ├── materias/       Filtros e barras de faltas
 │   ├── agenda/         Calendário e edição de compromissos
 │   ├── perfil/         Dados do estudante e preferências
 │   └── navegacao/      Cabeçalho e abas
 ├── ui/              Componentes visuais e vetores locais
 ├── shared/          Aviso institucional
 ├── theme/           Paletas, tipografia, medidas e provedor de tema
-└── mocks/           Estudante, disciplinas e compromissos fictícios
+└── integracoes/     Cliente HTTP da API IFaltei
 ```
 
 As rotas encaminham para telas organizadas por domínio. Os componentes usam StyleSheet e Flexbox. Matérias e Agenda usam FlatList. A seleção dos filtros fica na própria tela. O contexto da agenda compartilha os compromissos com Início, Perfil e o cabeçalho.
 
-- [Cálculo de faltas](src/features/materias/calculoFaltas.ts)
+- [Cliente HTTP](src/integracoes/api.ts)
 - [Calendário](src/features/agenda/calendario.ts)
 - [Temas](src/theme/cores.ts)
-- [Dados de demonstração](src/mocks)
+- [Autenticação](src/features/autenticacao/useLogin.ts)
 
 ## Qualidade
 
@@ -88,16 +87,14 @@ As rotas encaminham para telas organizadas por domínio. Os componentes usam Sty
 | `npm run typecheck` | Conferir TypeScript em modo estrito |
 | `npm run lint` | Executar ESLint |
 | `npm run format` | Formatar os arquivos de src com Prettier |
-| `npm test` | Testar as faixas de faltas e as transições do calendário |
+| `npm test` | Testar as transições do calendário |
 | `npx expo export --platform all` | Gerar bundles de produção para Android, iOS e Web |
 
 O [GitHub Actions](.github/workflows/qualidade.yml) executa `npm run check` em pushes e pull requests. A exportação gera bundles JavaScript e recursos, sem produzir um APK ou IPA assinado.
 
 ## Próximas etapas
 
-- Validar os contratos da API do SUAP e o fluxo de autenticação institucional.
-- Separar cliente HTTP e conversão de dados em `integracoes/suap/`.
-- Implementar persistência local, armazenamento seguro de tokens e limpeza por usuário.
+- Validar o login com o cadastro OAuth do IFRN e uma conta estudantil ativa.
 - Validar a contagem de faltas e testar em aparelhos Android e iOS.
 - Implementar notificações locais e estados de erro e indisponibilidade.
 

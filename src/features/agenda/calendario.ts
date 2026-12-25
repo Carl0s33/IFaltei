@@ -7,6 +7,14 @@ export type Atividade = {
   hora: string;
   feita: boolean;
 };
+export function hoje() {
+  const data = new Date();
+  return [
+    data.getFullYear(),
+    String(data.getMonth() + 1).padStart(2, '0'),
+    String(data.getDate()).padStart(2, '0'),
+  ].join('-');
+}
 export function dataLocal(data: string) {
   return new Date(data + 'T12:00:00');
 }
