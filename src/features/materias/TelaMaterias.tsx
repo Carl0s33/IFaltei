@@ -1,0 +1,53 @@
+import { FlatList, View, Text, StyleSheet } from 'react-native';
+import { tipo } from '@/theme/tipografia';
+import { base } from '@/ui/estilos';
+import { Filtro } from '@/ui/Filtro';
+import { estudante } from '@/mocks/estudante';
+import { AvisoInstitucional } from '@/shared/AvisoInstitucional';
+import { useTema } from '@/theme/TemaContext';
+import { CardMateria } from './CardMateria';
+import { useMaterias, filtros } from './useMaterias';
+export function TelaMaterias() {
+  const { cores } = useTema();
+  const { visiveis, filtro, selecionar } = useMaterias();
+  const legenda = [tipo.corpo, { color: cores.secundario }];
+  return (
+    <FlatList
+      contentContainerStyle={styles.lista}
+      data={visiveis}
+      keyExtractor={(item) => item.id}
+      ListHeaderComponent={
+        <View style={styles.topo}>
+          <Text style={[tipo.titulo, { color: cores.texto }]}>Matérias</Text>
+          <Text style={legenda}>Período {estudante.periodo} · dados de exemplo, só para ler</Text>
+          <View style={styles.filtros}>
+            {filtros.map((nome) => (
+              <Filtro
+                key={nome}
+                texto={nome}
+                ativo={nome === filtro}
+                selecionar={() => selecionar(nome)}
+              />
+            ))}
+          </View>
+        </View>
+      }
+      renderItem={({ item }) => <CardMateria materia={item} />}
+      ListFooterComponent={
+        <View style={styles.rodape}>
+          <Text style={[tipo.legenda, { color: cores.secundario }]}>
+            Cada quadradinho é uma falta permitida (25% da carga horária). Confirme a regra no
+            regulamento do curso.
+          </Text>
+          <AvisoInstitucional />
+        </View>
+      }
+    />
+  );
+}
+const styles = StyleSheet.create({
+  lista: { ...base.conteudo, gap: 8 },
+  topo: { gap: 4, marginBottom: 8 },
+  filtros: { ...base.filtros, marginTop: 12 },
+  rodape: { gap: 20, marginTop: 12 },
+});

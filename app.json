@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "IFaltei",
+    "slug": "ifaltei",
+    "scheme": "ifaltei",
+    "plugins": ["expo-router", "expo-font", "expo-status-bar"],
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
