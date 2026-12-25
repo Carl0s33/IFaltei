@@ -23,6 +23,8 @@ export function TelaPerfil() {
         <Avatar grande iniciais={estudante.iniciais} />
         <Text style={[styles.nome, { color: cores.texto }]}>{estudante.nome}</Text>
         <Text style={texto}>{estudante.curso}</Text>
+        <Text style={texto}>Campus {estudante.campus || 'não informado'}</Text>
+        <Text style={texto}>Período {estudante.periodo}</Text>
         <Text style={texto}>Matrícula {estudante.matricula}</Text>
       </View>
       <View style={bloco}>

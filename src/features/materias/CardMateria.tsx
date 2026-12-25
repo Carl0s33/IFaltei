@@ -3,6 +3,7 @@ import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
 import { useTema } from '@/theme/TemaContext';
 import { BarraFaltas } from './BarraFaltas';
+import { NotasMateria } from './NotasMateria';
 import type { Materia } from './materias.types';
 export function CardMateria({ materia }: { materia: Materia }) {
   const { cores } = useTema();
@@ -37,6 +38,7 @@ export function CardMateria({ materia }: { materia: Materia }) {
         </Text>
       </View>
       <BarraFaltas limite={limite} registradas={registradas} cor={cor} />
+      <NotasMateria notas={materia.notas} media={materia.media} />
     </View>
   );
 }
