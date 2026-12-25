@@ -21,7 +21,7 @@ Capturas da versão de demonstração em 412 × 917, com dados fictícios. A ver
 
 ## Como executar
 
-Use Node.js 24 ou 26, npm e Git. O servidor fica no repositório privado [IFaltei-Backend](https://github.com/Carl0s33/IFaltei-Backend). Inicie o backend antes de abrir o app. Configure `EXPO_PUBLIC_API_URL` em `.env.local` conforme [o exemplo](.env.example). O valor padrão é `http://localhost:8080`. Nunca coloque segredos OAuth em variáveis públicas.
+Use Node.js 24 ou 26, npm e Git. O servidor fica no repositório privado [IFaltei-Backend](https://github.com/Carl0s33/IFaltei-Backend). O app usa o backend Azure por padrão: `https://ifaltei-backend-dwd7bfaxakhrhxhr.mexicocentral-01.azurewebsites.net`. Para desenvolvimento local, configure `EXPO_PUBLIC_API_URL` em `.env.local` conforme [o exemplo](.env.example). Nunca coloque segredos OAuth em variáveis públicas.
 
 ```bash
 git clone https://github.com/Carl0s33/IFaltei.git
