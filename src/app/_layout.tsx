@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
+import { Abertura } from '@/ui/Abertura';
 import { Slot } from 'expo-router';
 import { ProvedorAuth } from '@/features/autenticacao/AuthContext';
 import { useFonts } from 'expo-font';
@@ -9,7 +12,9 @@ import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/70
 import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
 import { ProvedorTema } from '@/theme/TemaContext';
 import { AreaSegura } from '@/ui/AreaSegura';
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 export default function Layout() {
+  const [abertura, exibir] = useState(true);
   const [pronto, erro] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -26,6 +31,7 @@ export default function Layout() {
           <Slot />
         </ProvedorAuth>
       </AreaSegura>
+      {abertura && <Abertura concluir={exibir} />}
     </ProvedorTema>
   );
 }

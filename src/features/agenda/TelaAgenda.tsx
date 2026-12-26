@@ -7,7 +7,7 @@ import { Botao } from '@/ui/Botao';
 import { Filtro } from '@/ui/Filtro';
 import { AvisoInstitucional } from '@/shared/AvisoInstitucional';
 import { useAgenda } from './AgendaContext';
-import { CalendarioSemanal } from './CalendarioSemanal';
+import { GradeAgenda } from './GradeAgenda';
 import { CardAtividade } from './CardAtividade';
 import { EditorAtividade } from './EditorAtividade';
 import { hoje, obterSemana, porExtenso, type Atividade } from './calendario';
@@ -15,11 +15,16 @@ export function TelaAgenda() {
   const { cores } = useTema();
   const { atividades } = useAgenda();
   const [data, definirData] = useState(hoje);
-  const [unico, definirUnico] = useState(true);
+  const [unico, definirUnico] = useState(false);
+  const [mensal, definirMensal] = useState(true);
   const [edicao, editar] = useState<Atividade | 'nova' | null>(null);
   const semana = obterSemana(data);
   const todas = atividades.filter((item) =>
-    unico ? item.data === data : semana.includes(item.data),
+    unico
+      ? item.data === data
+      : mensal
+        ? item.data.slice(0, 7) === data.slice(0, 7)
+        : semana.includes(item.data),
   );
   const grupos = {
     Todas: todas,
@@ -27,8 +32,8 @@ export function TelaAgenda() {
     Feitas: todas.filter((a) => a.feita),
   };
   const [filtro, filtrar] = useState<keyof typeof grupos>('Todas');
-  function selecionar(dia: string) {
-    definirUnico(dia !== data || !unico);
+  function selecionar(dia: string, filtrarDia = true) {
+    definirUnico(filtrarDia && (dia !== data || !unico));
     definirData(dia);
   }
   const legenda = [tipo.legenda, { color: cores.secundario }];
@@ -41,7 +46,21 @@ export function TelaAgenda() {
         ListHeaderComponent={
           <View>
             <Text style={[tipo.titulo, { color: cores.texto }]}>Agenda</Text>
-            <CalendarioSemanal {...{ data, semana, unico, selecionar }} />
+            <View style={styles.navegar}>
+              <Botao texto="Nova atividade" icone="mais" aoPressionar={() => editar('nova')} />
+            </View>
+            <GradeAgenda
+              {...{
+                data,
+                mensal,
+                unico,
+                selecionar,
+                alternar: () => {
+                  definirMensal(!mensal);
+                  definirUnico(false);
+                },
+              }}
+            />
             <View style={styles.filtros}>
               {(['Todas', 'Pendentes', 'Feitas'] as const).map((nome) => (
                 <Filtro
@@ -56,10 +75,10 @@ export function TelaAgenda() {
             <Text style={legenda}>
               {unico
                 ? 'Só este dia. Toque nele de novo para ver tudo.'
-                : 'Semana inteira. Toque em um dia para filtrar.'}
+                : 'Toque em um dia para ver os compromissos.'}
             </Text>
             <Text style={[styles.data, { color: cores.texto }]}>
-              {unico ? porExtenso(data) : 'Nesta semana'}
+              {unico ? porExtenso(data) : mensal ? 'Neste mês' : 'Nesta semana'}
             </Text>
           </View>
         }
@@ -67,7 +86,6 @@ export function TelaAgenda() {
         ListEmptyComponent={<Text style={legenda}>Nenhum compromisso neste filtro.</Text>}
         ListFooterComponent={
           <View style={styles.rodape}>
-            <Botao texto="Nova atividade" icone="mais" aoPressionar={() => editar('nova')} />
             <AvisoInstitucional />
           </View>
         }
@@ -77,6 +95,7 @@ export function TelaAgenda() {
   );
 }
 const styles = StyleSheet.create({
+  navegar: { marginVertical: 10 },
   lista: { ...base.conteudo, gap: 8 },
   filtros: { ...base.filtros, marginTop: 16, marginBottom: 20 },
   data: { ...tipo.subtitulo, marginTop: 8 },
