@@ -7,17 +7,17 @@
   <img alt="TypeScript estrito" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white">
 </p>
 
-O IFaltei ajuda estudantes do IFRN a acompanhar as faltas por disciplina e organizar provas e atividades. A barra de cada matéria mostra quantas faltas já foram usadas e quantas ainda restam.
+O IFaltei ajuda estudantes do IFRN a acompanhar notas e faltas por disciplina e organizar provas e atividades. A barra de cada matéria mostra quantas faltas já foram usadas e quantas ainda restam.
 
 > **Integração em validação.** Aplicativo independente do IFRN. A entrada usa a página oficial do SUAP e exige um backend configurado. Nunca informe a senha ao IFaltei.
 
 ## Telas
 
-| Boas-vindas | Matérias | Agenda | Perfil |
+| Abertura | Matérias | Agenda | Perfil |
 |:---:|:---:|:---:|:---:|
-| [![Boas-vindas com o logotipo do IFaltei e entrada pelo SUAP](docs/imagens/boas-vindas.png)](docs/imagens/boas-vindas.png) | [![Disciplinas com barras de faltas e filtros de situação](docs/imagens/materias.png)](docs/imagens/materias.png) | [![Calendário semanal com prova e atividade no dia 25](docs/imagens/agenda.png)](docs/imagens/agenda.png) | [![Dados de Ana Costa e preferências do perfil](docs/imagens/perfil.png)](docs/imagens/perfil.png) |
+| [![Animação de abertura do IFaltei](docs/imagens/abertura.png)](docs/imagens/abertura.png) | [![Disciplinas com barras de faltas e filtros de situação](docs/imagens/materias.png)](docs/imagens/materias.png) | [![Calendário mensal com prova e atividade](docs/imagens/agenda.png)](docs/imagens/agenda.png) | [![Dados de Ana Costa e preferências do perfil](docs/imagens/perfil.png)](docs/imagens/perfil.png) |
 
-Capturas da versão de demonstração em 412 × 917, com dados fictícios. A versão integrada usa o período e a agenda da conta autenticada.
+Capturas da prévia web em 390 × 844, com dados fictícios. A abertura revela as três barras em sequência e depois o nome IFaltei. A animação respeita a preferência por movimento reduzido. A versão integrada usa o período e a agenda da conta autenticada.
 
 ## Como executar
 
@@ -32,15 +32,23 @@ npm start
 
 Pressione **w** para usar o navegador. A origem do frontend e o retorno OAuth precisam coincidir com o cadastro no SUAP. Para desenvolvimento local na Web, use `http://localhost:8081` e cadastre a URL de retorno exatamente como configurada no backend.
 
-Para Android e iOS, use uma build de desenvolvimento com o esquema `ifaltei`, uma API HTTPS acessível pelo aparelho e um retorno cadastrado como `ifaltei://login`. O endereço localhost no aparelho aponta para o próprio celular.
+Para Android e iOS, use uma build própria com o esquema `ifaltei`. Cadastre no SUAP a URL HTTPS do backend terminada em `/auth/retorno`. Após a autorização, o navegador abre `ifaltei://login` com um código temporário. O Expo Go não registra o esquema do app. O identificador público `EXPO_PUBLIC_SUAP_CLIENT_ID` é opcional e permite iniciar o acesso durante a inicialização da API.
+
+No Android, instale o SDK e o JDK 21. Execute `npx expo run:android` para gerar o projeto nativo e testar no dispositivo. Após alterações nos plugins do Expo, atualize os recursos com `npx expo prebuild --platform android`. Para compilar localmente no Windows, entre em `android` e execute `.\gradlew.bat assembleRelease`. Use uma chave própria protegida para distribuição.
 
 ## Fluxo de uso
 
 1. Toque em **Entrar com SUAP**. A autorização ocorre no navegador com OAuth2 e PKCE.
 2. O backend troca o código, identifica o estudante e consulta o boletim do período mais recente. O app recebe uma sessão temporária, mantida apenas em memória.
 3. Em **Matérias**, filtre as disciplinas pelos avisos calculados no servidor.
-4. Em **Agenda**, selecione uma data e use **Nova atividade**. Toque em um compromisso para editar, concluir, reabrir ou excluir. O servidor valida cada operação e mantém os registros por estudante.
-5. Em **Perfil**, alterne o tema ou encerre a sessão. Sair limpa os dados em memória e mantém os compromissos no servidor. Os lembretes ainda não geram notificações no aparelho.
+4. Em **Agenda**, navegue pelos meses, alterne para **Ver semana** ou toque em **Hoje**. Toque em uma data para filtrar e novamente para desfazer. Use **Nova atividade** para registrar uma prova ou tarefa. Toque em um compromisso para editar, concluir, reabrir ou excluir. O servidor valida cada operação e mantém os registros por estudante.
+5. Em **Perfil**, consulte a foto e o vínculo do SUAP. Escolha entre seis temas em **Preferências**. A aparência é salva no aparelho. Sair limpa os dados em memória e mantém os compromissos no servidor. Os lembretes ainda não geram notificações no aparelho.
+
+## Quanto falta para média 60
+
+O backend estima a nota inteira necessária para a média regular de acordo com os [arts. 334 e 335 da Organização Didática do IFRN](https://portal.ifrn.edu.br/documents/24847/Oganizacao_Didatica_2025_-_Resolucao_110-2025-bb9449652e4a42fc9c08a05ef2899faa_8t1caI0.pdf#page=70). Em duas etapas, os pesos são 2 e 3. Em quatro, são 2, 2, 3 e 3. Com 80 na primeira etapa semestral, a meta na segunda é 47. Se houver mais de uma etapa em aberto, a estimativa considera a mesma nota em todas elas.
+
+A meta não inclui a avaliação final. A frequência também conta para aprovação. Confira sempre o resultado oficial no SUAP.
 
 ## Como as faltas são calculadas
 
@@ -94,13 +102,13 @@ O [GitHub Actions](.github/workflows/qualidade.yml) executa `npm run check` em p
 
 ## Próximas etapas
 
-- Validar o login com o cadastro OAuth do IFRN e uma conta estudantil ativa.
+- Validar o retorno móvel em iOS e ampliar os testes com diferentes modalidades de curso.
 - Validar a contagem de faltas e testar em aparelhos Android e iOS.
 - Implementar notificações locais e estados de erro e indisponibilidade.
 
 ## Contribuição
 
-Crie uma branch para a mudança, execute `npm run check` e descreva no pull request o comportamento alterado. Para mudanças visuais, inclua capturas com dados fictícios. Mantenha credenciais, arquivos de assinatura e dados acadêmicos reais fora do Git.
+Crie uma branch de funcionalidade a partir de `develop`, execute `npm run check` e descreva no pull request o comportamento alterado. Integre primeiro em `develop` e abra um PR de publicação para `main` após as verificações. Para mudanças visuais, inclua capturas com dados fictícios. Mantenha credenciais, arquivos de assinatura e dados acadêmicos reais fora do Git.
 
 ## Créditos
 

@@ -8,13 +8,14 @@ export type Estudante = {
   matricula: string;
   nome: string;
   iniciais: string;
+  foto?: string | null;
   curso: string;
   campus: string;
   periodo: string;
 };
-type Configuracao = {
+export type Configuracao = {
   clientId: string;
-  retorno: string;
+  retorno?: string;
   retornoMovel?: string;
   aplicativo?: string;
   escopos: string;
@@ -34,8 +35,10 @@ async function solicitar<T>(
   token?: string,
   metodo = 'GET',
   dados?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const resposta = await fetch(endereco + rota, {
+    signal,
     method: metodo,
     headers: {
       ...(token && { Authorization: 'Bearer ' + token }),
@@ -51,6 +54,12 @@ async function solicitar<T>(
     );
   });
   if (!resposta.ok) {
+    if ([502, 503, 504].includes(resposta.status)) {
+      throw new ErroApi(
+        resposta.status,
+        'Servidor indisponível no momento. Tente novamente em instantes.',
+      );
+    }
     const erro = await resposta.json().catch(() => null);
     throw new ErroApi(
       resposta.status,
@@ -65,7 +74,9 @@ async function solicitar<T>(
 }
 
 export const api = {
-  configuracao: () => solicitar<Configuracao>('/auth/config'),
+  endereco,
+  configuracao: (signal: AbortSignal) =>
+    solicitar<Configuracao>('/auth/config', undefined, 'GET', undefined, signal),
   login: (codigo: string, verificador: string) =>
     solicitar<{ token: string }>('/auth/login', undefined, 'POST', {
       codigo,
