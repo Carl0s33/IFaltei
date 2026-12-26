@@ -12,5 +12,11 @@ export function Icone({
   cor?: string;
 }) {
   const { cores } = useTema();
-  return <SvgXml xml={vetores[nome]} width={tamanho} height={tamanho} color={cor ?? cores.texto} />;
+  const xml =
+    nome === 'marca' || nome === 'logo'
+      ? vetores[nome]
+          .replaceAll('#00A651', cores.primaria)
+          .replaceAll('#04210F', cores.sobrePrimaria)
+      : vetores[nome];
+  return <SvgXml xml={xml} width={tamanho} height={tamanho} color={cor ?? cores.texto} />;
 }

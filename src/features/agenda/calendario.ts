@@ -31,6 +31,20 @@ export function obterSemana(data: string) {
   const inicio = deslocar(data, -dataLocal(data).getDay());
   return Array.from({ length: 7 }, (_, i) => deslocar(inicio, i));
 }
+export function mudarMes(data: string, passo: number) {
+  const primeiro = data.slice(0, 8) + '01';
+  return passo < 0
+    ? deslocar(primeiro, -1).slice(0, 8) + '01'
+    : deslocar(primeiro, 32).slice(0, 8) + '01';
+}
+export function obterMes(data: string) {
+  const primeiro = data.slice(0, 8) + '01';
+  const inicio = obterSemana(primeiro)[0];
+  const fim = deslocar(mudarMes(data, 1), -1);
+  const semanas: string[][] = [];
+  for (let dia = inicio; dia <= fim; dia = deslocar(dia, 7)) semanas.push(obterSemana(dia));
+  return semanas;
+}
 export function porExtenso(data: string) {
   const nome = dataLocal(data).toLocaleDateString('pt-BR', {
     weekday: 'long',

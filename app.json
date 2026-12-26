@@ -2,15 +2,26 @@
   "expo": {
     "name": "IFaltei",
     "slug": "ifaltei",
+    "icon": "./assets/icone.png",
     "scheme": "ifaltei",
     "plugins": [
       "expo-router",
       "expo-font",
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      "./plugins/withAndroidCmake",
+      ["expo-splash-screen", { "backgroundColor": "#0A100F" }]
     ],
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/icone.png"
+    },
+    "android": {
+      "package": "com.anonymous.ifaltei",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptativo.png",
+        "backgroundColor": "#00A651"
+      }
     }
   }
 }

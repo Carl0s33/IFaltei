@@ -38,8 +38,8 @@ export function TelaMaterias() {
       ListFooterComponent={
         <View style={styles.rodape}>
           <Text style={[tipo.legenda, { color: cores.secundario }]}>
-            Cada quadradinho é uma falta permitida (25% da carga horária). Confirme a regra no
-            regulamento do curso.
+            As metas estimam a média 60 antes da avaliação final. A frequência também conta. Cada
+            segmento representa uma falta permitida pelo limite estimado.
           </Text>
           <AvisoInstitucional />
         </View>
@@ -48,7 +48,7 @@ export function TelaMaterias() {
   );
 }
 const styles = StyleSheet.create({
-  lista: { ...base.conteudo, gap: 8 },
+  lista: { ...base.conteudo, gap: 14 },
   topo: { gap: 4, marginBottom: 8 },
   filtros: { ...base.filtros, marginTop: 12 },
   rodape: { gap: 20, marginTop: 12 },

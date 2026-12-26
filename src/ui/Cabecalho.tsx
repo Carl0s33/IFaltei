@@ -7,12 +7,20 @@ import { Avatar } from './Avatar';
 import { AlternarTema } from './AlternarTema';
 type Props = {
   iniciais: string;
+  foto?: string | null;
   perfilAtivo: boolean;
   abrirPerfil: () => void;
   abrirAgenda: () => void;
   pendente: boolean;
 };
-export function Cabecalho({ iniciais, perfilAtivo, abrirPerfil, abrirAgenda, pendente }: Props) {
+export function Cabecalho({
+  iniciais,
+  foto,
+  perfilAtivo,
+  abrirPerfil,
+  abrirAgenda,
+  pendente,
+}: Props) {
   const { cores } = useTema();
   return (
     <View style={[styles.barra, { borderColor: cores.divisor }]}>
@@ -31,7 +39,7 @@ export function Cabecalho({ iniciais, perfilAtivo, abrirPerfil, abrirAgenda, pen
           <Icone nome="sino" />
           {pendente && (
             <View
-              style={[styles.ponto, { backgroundColor: cores.verde, borderColor: cores.fundo }]}
+              style={[styles.ponto, { backgroundColor: cores.primaria, borderColor: cores.fundo }]}
             />
           )}
         </Pressable>
@@ -41,7 +49,7 @@ export function Cabecalho({ iniciais, perfilAtivo, abrirPerfil, abrirAgenda, pen
           accessibilityLabel="Abrir perfil"
           onPress={abrirPerfil}
         >
-          <Avatar iniciais={iniciais} />
+          <Avatar foto={foto} iniciais={iniciais} />
         </Pressable>
       </View>
     </View>

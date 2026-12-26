@@ -21,6 +21,7 @@ function ConteudoAbas() {
     <View style={[styles.tela, { backgroundColor: cores.fundo }]}>
       <Cabecalho
         iniciais={estudante.iniciais}
+        foto={estudante.foto}
         perfilAtivo={caminho === '/perfil'}
         abrirPerfil={() => router.replace('/perfil')}
         abrirAgenda={() => router.replace('/agenda')}

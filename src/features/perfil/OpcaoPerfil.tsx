@@ -17,7 +17,7 @@ export function OpcaoPerfil({ icone, texto, ativo, acionar, perigo, divisor }: P
   return (
     <Pressable
       accessibilityRole={ativo === undefined ? 'button' : 'switch'}
-      accessibilityState={{ checked: ativo }}
+      aria-checked={ativo}
       onPress={acionar}
       style={[styles.linha, divisor && { borderTopWidth: 1, borderColor: cores.linha }]}
     >
@@ -27,7 +27,7 @@ export function OpcaoPerfil({ icone, texto, ativo, acionar, perigo, divisor }: P
         <View
           style={[
             styles.trilho,
-            { backgroundColor: ativo ? cores.verde : cores.secundario },
+            { backgroundColor: ativo ? cores.primaria : cores.secundario },
             ativo && styles.ativo,
           ]}
         >

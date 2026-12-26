@@ -25,5 +25,5 @@ export function BarraFaltas({ limite, registradas, cor }: Props) {
 }
 const styles = StyleSheet.create({
   barra: { flexDirection: 'row', gap: 2, marginTop: 8 },
-  segmento: { flex: 1, height: 20, borderRadius: 2 },
+  segmento: { flex: 1, height: 9, borderRadius: 2 },
 });

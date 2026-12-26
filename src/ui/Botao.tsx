@@ -12,12 +12,12 @@ export function Botao({ texto, aoPressionar, icone, redondo }: Props) {
       onPress={aoPressionar}
       style={({ pressed }) => [
         styles.botao,
-        { backgroundColor: cores.verde, opacity: pressed ? 0.75 : 1 },
+        { backgroundColor: cores.primaria, opacity: pressed ? 0.75 : 1 },
         redondo && styles.redondo,
       ]}
     >
-      {icone && <Icone nome={icone} tamanho={18} cor={cores.sobreVerde} />}
-      <Text style={[tipo.forte, { color: cores.sobreVerde }]}>{texto}</Text>
+      {icone && <Icone nome={icone} tamanho={18} cor={cores.sobrePrimaria} />}
+      <Text style={[tipo.forte, { color: cores.sobrePrimaria }]}>{texto}</Text>
     </Pressable>
   );
 }

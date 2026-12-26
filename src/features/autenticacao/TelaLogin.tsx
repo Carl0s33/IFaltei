@@ -21,7 +21,7 @@ export function TelaLogin() {
         </Text>
       </View>
       <View style={styles.rodape}>
-        {erro && (
+        {erro.length > 0 && (
           <Text accessibilityRole="alert" style={[styles.aviso, { color: cores.perigo }]}>
             {erro}
           </Text>

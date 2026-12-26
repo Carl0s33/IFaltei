@@ -16,31 +16,24 @@ export function Filtro({ texto, ativo, selecionar, redondo }: Props) {
         redondo && styles.redondo,
         width < 390 && styles.compacto,
         {
-          backgroundColor: ativo ? cores.verde : cores.fundo,
-          borderColor: ativo ? cores.verde : redondo ? cores.linha : cores.ciano,
+          backgroundColor: ativo ? cores.fundoSeguro : cores.superficie,
+          borderColor: ativo ? cores.ativo : cores.linha,
         },
       ]}
     >
-      <Text
-        style={[
-          tipo.rotulo,
-          { color: ativo ? cores.sobreVerde : redondo ? cores.texto : cores.ciano },
-        ]}
-      >
-        {texto}
-      </Text>
+      <Text style={[tipo.rotulo, { color: ativo ? cores.ativo : cores.secundario }]}>{texto}</Text>
     </Pressable>
   );
 }
 const styles = StyleSheet.create({
   filtro: {
-    minHeight: 48,
-    paddingHorizontal: 14,
-    borderWidth: 2,
-    borderRadius: raio.pequeno,
+    minHeight: 44,
+    paddingHorizontal: 11,
+    borderWidth: 1,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
   },
   redondo: { borderRadius: raio.total },
-  compacto: { paddingHorizontal: 9 },
+  compacto: { paddingHorizontal: 7 },
 });

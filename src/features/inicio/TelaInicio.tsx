@@ -1,9 +1,9 @@
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, StyleSheet, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTema } from '@/theme/TemaContext';
 import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
-import { Botao } from '@/ui/Botao';
+import { Icone } from '@/ui/Icone';
 import { useSessao } from '@/features/autenticacao/AuthContext';
 import { AvisoInstitucional } from '@/shared/AvisoInstitucional';
 import { CardMateria } from '../materias/CardMateria';
@@ -19,21 +19,47 @@ export function TelaInicio() {
       <Text style={[tipo.titulo, { color: cores.texto }]}>
         Olá, {estudante.nome.split(' ')[0]}!
       </Text>
-      <Text style={[tipo.corpo, { color: cores.secundario }]}>
-        Período {estudante.periodo} · SUAP
+      <Text style={[tipo.legenda, { color: cores.secundario, marginTop: -10 }]}>
+        Período letivo {estudante.periodo}
       </Text>
+      <View style={base.linha}>
+        {(
+          [
+            ['Matérias', materias.length, 'materias', '/materias'],
+            ['Pendências', pendentes, 'agenda', '/agenda'],
+          ] as const
+        ).map(([titulo, total, icone, rota]) => (
+          <Pressable
+            key={rota}
+            accessibilityRole="button"
+            onPress={() => router.replace(rota)}
+            style={[
+              styles.resumo,
+              { backgroundColor: cores.fundoSeguro, borderWidth: 1, borderColor: cores.linha },
+            ]}
+          >
+            <View style={base.entre}>
+              <Icone nome={icone} cor={cores.ativo} />
+              <Icone nome="proximo" tamanho={16} cor={cores.ativo} />
+            </View>
+            <Text style={[tipo.titulo, { color: cores.texto }]}>{total}</Text>
+            <Text style={[tipo.rotulo, { color: cores.secundario }]}>{titulo}</Text>
+          </Pressable>
+        ))}
+      </View>
       <Text style={[tipo.subtitulo, { color: cores.texto }]}>Alertas de faltas</Text>
       <View style={base.bloco}>
         {alertas.map((item) => (
           <CardMateria key={item.id} materia={item} />
         ))}
       </View>
-      <Botao texto="Ver todas as matérias" aoPressionar={() => router.replace('/materias')} />
-      <Botao
-        texto={'Agenda · pendentes (' + pendentes + ')'}
-        aoPressionar={() => router.replace('/agenda')}
-      />
+      {alertas.length === 0 && (
+        <Text style={[tipo.corpo, { color: cores.secundario }]}>
+          Nenhuma matéria em alerta neste período.
+        </Text>
+      )}
       <AvisoInstitucional />
     </ScrollView>
   );
 }
+const styles = StyleSheet.create({ resumo: { flex: 1, padding: 16, borderRadius: 20, gap: 4 } });
