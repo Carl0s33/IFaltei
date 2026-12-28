@@ -1,12 +1,12 @@
+import { espaco, tipo } from '@/theme/design-system';
 import { View, Text, StyleSheet } from 'react-native';
-import { tipo } from '@/theme/tipografia';
 import { useTema } from '@/theme/TemaContext';
 import type { Materia } from './materias.types';
 
 export function NotasMateria({ notas, media }: Pick<Materia, 'notas' | 'media'>) {
   const { cores } = useTema();
   return (
-    <View style={[styles.linha, { borderColor: cores.divisor }]}>
+    <View style={[styles.linha, { borderColor: cores.borderSubtle }]}>
       {[...notas.map((_, i) => i + 1 + 'ª etapa'), 'Média'].map((rotulo, i) => {
         const valor = i === notas.length ? media : notas[i];
         return (
@@ -16,8 +16,13 @@ export function NotasMateria({ notas, media }: Pick<Materia, 'notas' | 'media'>)
             accessible
             accessibilityLabel={rotulo + ', ' + (valor ?? 'sem nota')}
           >
-            <Text style={[styles.rotulo, { color: cores.secundario }]}>{rotulo}</Text>
-            <Text style={[tipo.forte, { color: i === notas.length ? cores.ativo : cores.texto }]}>
+            <Text style={[styles.rotulo, { color: cores.textTertiary }]}>{rotulo}</Text>
+            <Text
+              style={[
+                tipo.forte,
+                { color: valor == null ? cores.textSecondary : cores.textPrimary },
+              ]}
+            >
               {valor ?? '—'}
             </Text>
           </View>
@@ -27,14 +32,14 @@ export function NotasMateria({ notas, media }: Pick<Materia, 'notas' | 'media'>)
   );
 }
 const styles = StyleSheet.create({
-  rotulo: { ...tipo.legenda, fontSize: 12 },
+  rotulo: { ...tipo.detalhe, fontSize: 12 },
   linha: {
     borderTopWidth: 1,
-    paddingTop: 12,
-    marginTop: 16,
+    paddingTop: espaco.md,
+    marginTop: espaco.lg,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: espaco.xs,
   },
   coluna: { flexGrow: 1, alignItems: 'center' },
 });

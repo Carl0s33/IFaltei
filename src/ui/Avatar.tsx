@@ -1,7 +1,8 @@
+import { Skeleton } from './Skeleton';
+import { raio, fontes } from '@/theme/design-system';
 import { useState } from 'react';
 import { Image, View, Text, StyleSheet } from 'react-native';
 import { useTema } from '@/theme/TemaContext';
-import { fontes } from '@/theme/tipografia';
 function fotoSuap(foto?: string | null) {
   if (!foto) return;
   try {
@@ -22,19 +23,26 @@ export function Avatar({
   grande?: boolean;
 }) {
   const uri = fotoSuap(foto);
+  const [carregada, mostrar] = useState<string>();
   const [falha, definirFalha] = useState<string>();
   const { cores } = useTema();
   return (
-    <View style={[styles.avatar, grande && styles.grande, { backgroundColor: cores.fundoSeguro }]}>
+    <View
+      style={[styles.avatar, grande && styles.grande, { backgroundColor: cores.surfaceOverlay }]}
+    >
       {uri && falha !== uri ? (
-        <Image
-          accessibilityLabel="Foto do SUAP"
-          source={{ uri }}
-          onError={() => definirFalha(uri)}
-          style={StyleSheet.absoluteFill}
-        />
+        <>
+          {carregada !== uri && <Skeleton style={StyleSheet.absoluteFill} />}
+          <Image
+            onLoad={() => mostrar(uri)}
+            accessibilityLabel="Foto do SUAP"
+            source={{ uri }}
+            onError={() => definirFalha(uri)}
+            style={StyleSheet.absoluteFill}
+          />
+        </>
       ) : (
-        <Text style={[styles.texto, { color: cores.ativo, fontSize: grande ? 26 : 14 }]}>
+        <Text style={[styles.texto, { color: cores.accent, fontSize: grande ? 26 : 14 }]}>
           {iniciais}
         </Text>
       )}
@@ -46,7 +54,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: 36,
     height: 36,
-    borderRadius: 56,
+    borderRadius: raio.full,
     alignItems: 'center',
     justifyContent: 'center',
   },

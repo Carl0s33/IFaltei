@@ -1,18 +1,18 @@
-import { Pressable } from 'react-native';
 import { useTema } from '@/theme/TemaContext';
 import { Icone } from './Icone';
-import { base } from './estilos';
+import { AcaoCircular } from './AcaoCircular';
+import { Entrada } from './Entrada';
 export function AlternarTema() {
   const { modoPreto, alternarTema, paleta } = useTema();
   if (paleta === 'contraste') return null;
   return (
-    <Pressable
-      style={base.acao}
-      accessibilityRole="button"
-      accessibilityLabel={modoPreto ? 'Ativar modo claro' : 'Ativar modo escuro'}
-      onPress={alternarTema}
+    <AcaoCircular
+      rotulo={modoPreto ? 'Ativar modo claro' : 'Ativar modo escuro'}
+      acionar={alternarTema}
     >
-      <Icone nome={modoPreto ? 'sol' : 'lua'} />
-    </Pressable>
+      <Entrada key={String(modoPreto)}>
+        <Icone nome={modoPreto ? 'sol' : 'lua'} />
+      </Entrada>
+    </AcaoCircular>
   );
 }

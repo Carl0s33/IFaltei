@@ -1,6 +1,7 @@
+import { EstadoVazio } from '@/ui/EstadoVazio';
+import { espaco, raio, tipo } from '@/theme/design-system';
 import { useState } from 'react';
 import { TextInput, FlatList, Text, Pressable, StyleSheet } from 'react-native';
-import { tipo } from '@/theme/tipografia';
 import { useTema } from '@/theme/TemaContext';
 import { useSessao } from '../autenticacao/AuthContext';
 function normalizar(texto: string) {
@@ -21,29 +22,44 @@ export function EscolherMateria({
     <>
       <TextInput
         accessibilityLabel="Buscar matéria"
-        style={[styles.busca, { color: cores.texto, backgroundColor: cores.fundo }]}
+        style={[
+          styles.busca,
+          {
+            color: cores.textPrimary,
+            backgroundColor: cores.bg,
+            borderColor: cores.borderStrong,
+            borderWidth: 1,
+          },
+        ]}
         value={busca}
         onChangeText={buscar}
         placeholder="Buscar matéria"
-        placeholderTextColor={cores.secundario}
+        placeholderTextColor={cores.textSecondary}
       />
       <FlatList
         keyboardShouldPersistTaps="handled"
         data={materias.filter((m) => normalizar(m.nome).includes(termo))}
         keyExtractor={(item) => item.id}
         ListEmptyComponent={
-          <Text style={[styles.item, { color: cores.secundario }]}>
-            Nenhuma matéria encontrada.
-          </Text>
+          <EstadoVazio
+            icone="materias"
+            titulo="Nenhuma matéria encontrada"
+            detalhe="Tente buscar por outra parte do nome."
+          />
         }
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="radio"
             aria-checked={item.nome === atual}
             onPress={() => selecionar(item.nome)}
-            style={[styles.item, { borderColor: cores.linha }]}
+            style={[styles.item, { borderColor: cores.borderSubtle }]}
           >
-            <Text style={[tipo.rotulo, { color: item.nome === atual ? cores.ativo : cores.texto }]}>
+            <Text
+              style={[
+                tipo.rotulo,
+                { color: item.nome === atual ? cores.accent : cores.textPrimary },
+              ]}
+            >
               {item.nome === atual ? '✓  ' : ''}
               {item.nome}
             </Text>
@@ -54,6 +70,6 @@ export function EscolherMateria({
   );
 }
 const styles = StyleSheet.create({
-  busca: { ...tipo.corpo, padding: 12, borderRadius: 14, marginVertical: 10 },
-  item: { paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  busca: { ...tipo.corpo, padding: espaco.md, borderRadius: raio.md, marginVertical: espaco.sm },
+  item: { paddingVertical: espaco.lg, borderBottomWidth: StyleSheet.hairlineWidth },
 });

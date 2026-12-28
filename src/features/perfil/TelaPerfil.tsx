@@ -1,7 +1,10 @@
+import { useRolagem } from '@/ui/Rolagem';
+import { Entrada } from '@/ui/Entrada';
+import { espaco, tipo } from '@/theme/design-system';
+import { Cartao } from '@/ui/Cartao';
 import { useState } from 'react';
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import { useTema } from '@/theme/TemaContext';
-import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
 import { Avatar } from '@/ui/Avatar';
 import { Botao } from '@/ui/Botao';
@@ -11,46 +14,46 @@ import { useAgenda } from '../agenda/AgendaContext';
 import { SeletorTema } from './SeletorTema';
 import { OpcaoPerfil } from './OpcaoPerfil';
 export function TelaPerfil() {
+  const rolagem = useRolagem();
   const { cores, modoPreto, alternarTema, paleta, restaurar } = useTema();
   const { lembretes, alternarLembretes } = useAgenda();
   const [confirmando, confirmar] = useState(false);
-  const bloco = [styles.bloco, { backgroundColor: cores.superficie, borderColor: cores.linha }];
-  const secao = [styles.secao, { color: cores.texto }];
-  const rotulo = [tipo.legenda, { color: cores.secundario }];
-  const texto = [tipo.corpo, { color: cores.secundario }];
+  const secao = [styles.secao, { color: cores.textPrimary }];
+  const rotulo = [tipo.legenda, { color: cores.textSecondary }];
+  const texto = [tipo.corpo, { color: cores.textSecondary }];
   const { estudante } = useSessao();
   const { sair } = useAuth();
   return (
-    <ScrollView contentContainerStyle={base.conteudo}>
-      <Text style={[tipo.titulo, { color: cores.texto }]}>Meu perfil</Text>
+    <ScrollView {...rolagem} contentContainerStyle={base.conteudo}>
+      <Text style={[tipo.titulo, { color: cores.textPrimary }]}>Meu perfil</Text>
       <View style={styles.perfil}>
         <Avatar grande foto={estudante.foto} iniciais={estudante.iniciais} />
         <View style={base.tela}>
-          <Text style={[tipo.subtitulo, { color: cores.texto }]}>{estudante.nome}</Text>
-          <Text style={[tipo.legenda, { color: cores.secundario }]}>
+          <Text style={[tipo.subtitulo, { color: cores.textPrimary }]}>{estudante.nome}</Text>
+          <Text style={[tipo.legenda, { color: cores.textSecondary }]}>
             Matrícula {estudante.matricula}
           </Text>
         </View>
       </View>
       <Text style={secao}>Dados acadêmicos</Text>
-      <View style={[bloco, styles.dados]}>
+      <Cartao style={[styles.bloco, styles.dados]}>
         <Text style={rotulo}>Curso</Text>
-        <Text style={[tipo.forte, { color: cores.texto }]}>{estudante.curso}</Text>
-        <View style={[styles.dupla, { borderColor: cores.linha }]}>
+        <Text style={[tipo.forte, { color: cores.textPrimary }]}>{estudante.curso}</Text>
+        <View style={[styles.dupla, { borderColor: cores.borderSubtle }]}>
           <View style={base.tela}>
             <Text style={rotulo}>Campus</Text>
-            <Text style={[tipo.rotulo, { color: cores.texto }]}>
+            <Text style={[tipo.rotulo, { color: cores.textPrimary }]}>
               {estudante.campus || 'Não informado'}
             </Text>
           </View>
-          <View style={[styles.periodo, { borderColor: cores.linha }]}>
+          <View style={[styles.periodo, { borderColor: cores.borderSubtle }]}>
             <Text style={rotulo}>Período letivo</Text>
-            <Text style={[tipo.forte, { color: cores.texto }]}>{estudante.periodo}</Text>
+            <Text style={[tipo.forte, { color: cores.textPrimary }]}>{estudante.periodo}</Text>
           </View>
         </View>
-      </View>
+      </Cartao>
       <Text style={secao}>Preferências</Text>
-      <View style={bloco}>
+      <Cartao style={styles.bloco}>
         <SeletorTema />
         {paleta !== 'contraste' && (
           <OpcaoPerfil
@@ -68,34 +71,35 @@ export function TelaPerfil() {
           ativo={lembretes}
           acionar={() => alternarLembretes(!lembretes)}
         />
-      </View>
+      </Cartao>
       <Text style={secao}>Conta</Text>
-      <View style={bloco}>
+      <Cartao style={styles.bloco}>
         <OpcaoPerfil icone="sair" texto="Sair da conta" acionar={sair} />
         <OpcaoPerfil
           divisor
-          perigo
+          destrutivo
           icone="apagar"
           texto="Apagar dados do aparelho"
           acionar={() => confirmar(true)}
         />
-      </View>
+      </Cartao>
       {confirmando && (
-        <View style={base.bloco}>
+        <Entrada style={base.bloco}>
           <Text style={texto}>
             Limpar a sessão deste aparelho e sair? A agenda continuará no servidor.
           </Text>
           <Botao
+            destrutivo
             texto="Apagar e sair"
             aoPressionar={() => {
               restaurar();
               sair();
             }}
           />
-          <Botao texto="Cancelar" aoPressionar={() => confirmar(false)} />
-        </View>
+          <Botao variante="secundario" texto="Cancelar" aoPressionar={() => confirmar(false)} />
+        </Entrada>
       )}
-      <Text style={[styles.aviso, { color: cores.secundario }]}>
+      <Text style={[styles.aviso, { color: cores.textSecondary }]}>
         Seus compromissos ficam na sua conta do IFaltei.
       </Text>
       <AvisoInstitucional />
@@ -103,11 +107,17 @@ export function TelaPerfil() {
   );
 }
 const styles = StyleSheet.create({
-  perfil: { ...base.linha, gap: 16, marginVertical: 20 },
-  secao: { ...tipo.subtitulo, marginBottom: 10 },
-  dados: { padding: 16, gap: 4 },
-  dupla: { ...base.linha, borderTopWidth: 1, paddingTop: 14, marginTop: 10 },
-  periodo: { paddingLeft: 16, borderLeftWidth: 1 },
-  bloco: { borderWidth: 1, borderRadius: 20, marginBottom: 16 },
-  aviso: { ...tipo.legenda, textAlign: 'center', marginTop: 16, lineHeight: 23, marginBottom: 20 },
+  perfil: { ...base.linha, gap: espaco.lg, marginVertical: espaco.xl },
+  secao: { ...tipo.subtitulo, marginBottom: espaco.sm },
+  dados: { padding: espaco.lg, gap: espaco.xs },
+  dupla: { ...base.linha, borderTopWidth: 1, paddingTop: espaco.md, marginTop: espaco.sm },
+  periodo: { paddingLeft: espaco.lg, borderLeftWidth: 1 },
+  bloco: { marginBottom: espaco.xl },
+  aviso: {
+    ...tipo.legenda,
+    textAlign: 'center',
+    marginTop: espaco.lg,
+    lineHeight: 23,
+    marginBottom: espaco.xl,
+  },
 });

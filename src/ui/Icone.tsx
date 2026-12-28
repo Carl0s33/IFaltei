@@ -15,8 +15,8 @@ export function Icone({
   const xml =
     nome === 'marca' || nome === 'logo'
       ? vetores[nome]
-          .replaceAll('#00A651', cores.primaria)
-          .replaceAll('#04210F', cores.sobrePrimaria)
+          .replaceAll('{{accent}}', cores.accent)
+          .replaceAll('{{contrast}}', cores.accentContrast)
       : vetores[nome];
-  return <SvgXml xml={xml} width={tamanho} height={tamanho} color={cor ?? cores.texto} />;
+  return <SvgXml xml={xml} width={tamanho} height={tamanho} color={cor ?? cores.textPrimary} />;
 }
