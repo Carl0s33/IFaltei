@@ -1,7 +1,10 @@
+import { useRolagem } from '@/ui/Rolagem';
+import { Entrada } from '@/ui/Entrada';
+import { EstadoVazio } from '@/ui/EstadoVazio';
+import { espaco, tipo } from '@/theme/design-system';
 import { FlatList, Text, View, StyleSheet } from 'react-native';
 import { useState } from 'react';
 import { useTema } from '@/theme/TemaContext';
-import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
 import { Botao } from '@/ui/Botao';
 import { Filtro } from '@/ui/Filtro';
@@ -12,6 +15,7 @@ import { CardAtividade } from './CardAtividade';
 import { EditorAtividade } from './EditorAtividade';
 import { hoje, obterSemana, porExtenso, type Atividade } from './calendario';
 export function TelaAgenda() {
+  const rolagem = useRolagem();
   const { cores } = useTema();
   const { atividades } = useAgenda();
   const [data, definirData] = useState(hoje);
@@ -36,54 +40,64 @@ export function TelaAgenda() {
     definirUnico(filtrarDia && (dia !== data || !unico));
     definirData(dia);
   }
-  const legenda = [tipo.legenda, { color: cores.secundario }];
+  const legenda = [tipo.legenda, { color: cores.textSecondary }];
   return (
     <>
       <FlatList
+        {...rolagem}
         data={grupos[filtro]}
         contentContainerStyle={styles.lista}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <View>
-            <Text style={[tipo.titulo, { color: cores.texto }]}>Agenda</Text>
+            <Text style={[tipo.titulo, { color: cores.textPrimary }]}>Agenda</Text>
             <View style={styles.navegar}>
               <Botao texto="Nova atividade" icone="mais" aoPressionar={() => editar('nova')} />
             </View>
-            <GradeAgenda
-              {...{
-                data,
-                mensal,
-                unico,
-                selecionar,
-                alternar: () => {
-                  definirMensal(!mensal);
-                  definirUnico(false);
-                },
-              }}
-            />
+            <Entrada key={String(mensal)}>
+              <GradeAgenda
+                {...{
+                  data,
+                  mensal,
+                  unico,
+                  selecionar,
+                  alternar: () => {
+                    definirMensal(!mensal);
+                    definirUnico(false);
+                  },
+                }}
+              />
+            </Entrada>
             <View style={styles.filtros}>
-              {(['Todas', 'Pendentes', 'Feitas'] as const).map((nome) => (
-                <Filtro
-                  key={nome}
-                  redondo
-                  texto={nome + '  ' + grupos[nome].length}
-                  ativo={nome === filtro}
-                  selecionar={() => filtrar(nome)}
-                />
-              ))}
+              <Filtro
+                opcoes={['Todas', 'Pendentes', 'Feitas'] as const}
+                valor={filtro}
+                selecionar={filtrar}
+                contagem={(nome) => grupos[nome].length}
+              />
             </View>
             <Text style={legenda}>
               {unico
                 ? 'Só este dia. Toque nele de novo para ver tudo.'
                 : 'Toque em um dia para ver os compromissos.'}
             </Text>
-            <Text style={[styles.data, { color: cores.texto }]}>
+            <Text style={[styles.data, { color: cores.textPrimary }]}>
               {unico ? porExtenso(data) : mensal ? 'Neste mês' : 'Nesta semana'}
             </Text>
           </View>
         }
-        renderItem={({ item }) => <CardAtividade item={item} abrir={() => editar(item)} />}
-        ListEmptyComponent={<Text style={legenda}>Nenhum compromisso neste filtro.</Text>}
+        renderItem={({ item, index }) => (
+          <Entrada indice={index}>
+            <CardAtividade item={item} abrir={() => editar(item)} />
+          </Entrada>
+        )}
+        ListEmptyComponent={
+          <EstadoVazio
+            icone="agenda"
+            titulo="Nenhum compromisso"
+            detalhe="Escolha outro dia ou crie uma atividade."
+          />
+        }
         ListFooterComponent={
           <View style={styles.rodape}>
             <AvisoInstitucional />
@@ -95,9 +109,9 @@ export function TelaAgenda() {
   );
 }
 const styles = StyleSheet.create({
-  navegar: { marginVertical: 10 },
-  lista: { ...base.conteudo, gap: 8 },
-  filtros: { ...base.filtros, marginTop: 16, marginBottom: 20 },
-  data: { ...tipo.subtitulo, marginTop: 8 },
-  rodape: { marginTop: 16, gap: 24 },
+  navegar: { marginVertical: espaco.sm },
+  lista: { ...base.conteudo, gap: espaco.sm },
+  filtros: { marginTop: espaco.lg, marginBottom: espaco.xl },
+  data: { ...tipo.subtitulo, marginTop: espaco.sm },
+  rodape: { marginTop: espaco.lg, gap: espaco.xl },
 });
