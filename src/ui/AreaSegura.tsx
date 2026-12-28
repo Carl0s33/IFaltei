@@ -6,7 +6,7 @@ import { base } from './estilos';
 export function AreaSegura({ children }: PropsWithChildren) {
   const { modoPreto, cores } = useTema();
   return (
-    <SafeAreaView style={[base.tela, { backgroundColor: cores.fundo }]}>
+    <SafeAreaView style={[base.tela, { backgroundColor: cores.bg }]}>
       <StatusBar style={modoPreto ? 'light' : 'dark'} />
       {children}
     </SafeAreaView>

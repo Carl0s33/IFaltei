@@ -1,17 +1,17 @@
+import { espaco, raio, tipo } from '@/theme/design-system';
 import { useState } from 'react';
 import {
+  Pressable,
   Modal,
   KeyboardAvoidingView,
   ScrollView,
   View,
   Text,
-  Pressable,
   Platform,
   StyleSheet,
 } from 'react-native';
 import { useAuth, useSessao } from '../autenticacao/AuthContext';
 import { ErroApi } from '@/integracoes/api';
-import { tipo } from '@/theme/tipografia';
 import { useTema } from '@/theme/TemaContext';
 import { base } from '@/ui/estilos';
 import { Botao } from '@/ui/Botao';
@@ -22,7 +22,7 @@ import { useAgenda } from './AgendaContext';
 import { type Atividade } from './calendario';
 type Props = { item: Atividade | 'nova'; data: string; fechar: () => void };
 export function EditorAtividade({ item, data, fechar }: Props) {
-  const { cores } = useTema();
+  const { cores, reduzir } = useTema();
   const { salvar, excluir } = useAgenda();
   const { materias } = useSessao();
   const { sair } = useAuth();
@@ -62,32 +62,33 @@ export function EditorAtividade({ item, data, fechar }: Props) {
     else fechar();
   }
   return (
-    <Modal transparent visible animationType="slide" onRequestClose={voltar}>
+    <Modal transparent visible animationType={reduzir ? 'none' : 'slide'} onRequestClose={voltar}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={[styles.fundo, { paddingTop: top + 16 }]}
+        style={[styles.fundo, { backgroundColor: cores.scrim, paddingTop: top + espaco.lg }]}
       >
         <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={voltar} />
         <View
           style={[
             styles.painel,
-            { backgroundColor: cores.superficie, paddingBottom: Math.max(bottom, 16) },
+            { backgroundColor: cores.surfaceElevated, paddingBottom: Math.max(bottom, espaco.lg) },
           ]}
         >
-          <View style={[styles.alca, { backgroundColor: cores.linha }]} />
+          <View style={[styles.alca, { backgroundColor: cores.borderSubtle }]} />
           <View style={base.entre}>
-            <Text style={[tipo.subtitulo, { color: cores.texto }]}>
+            <Text style={[tipo.subtitulo, { color: cores.textPrimary }]}>
               {escolhendo
                 ? 'Selecionar matéria'
                 : item === 'nova'
                   ? 'Nova atividade'
                   : 'Editar compromisso'}
             </Text>
-            <Pressable accessibilityRole="button" onPress={voltar} style={styles.acao}>
-              <Text style={[tipo.rotulo, { color: cores.ativo }]}>
-                {escolhendo ? 'Voltar' : 'Cancelar'}
-              </Text>
-            </Pressable>
+            <Botao
+              variante="ghost"
+              texto={escolhendo ? 'Voltar' : 'Cancelar'}
+              aoPressionar={voltar}
+              desativado={ocupado}
+            />
           </View>
           {escolhendo ? (
             <EscolherMateria
@@ -105,34 +106,31 @@ export function EditorAtividade({ item, data, fechar }: Props) {
             >
               <CamposAtividade valor={valor} alterar={alterar} escolher={() => escolher(true)} />
               {erro.length > 0 && (
-                <Text accessibilityRole="alert" style={[tipo.legenda, { color: cores.perigo }]}>
+                <Text accessibilityRole="alert" style={[tipo.legenda, { color: cores.danger }]}>
                   {erro}
                 </Text>
               )}
               <Botao
-                texto={
-                  ocupado ? 'Salvando…' : item === 'nova' ? 'Criar atividade' : 'Salvar alterações'
-                }
+                carregando={ocupado}
+                texto={item === 'nova' ? 'Criar atividade' : 'Salvar alterações'}
                 aoPressionar={() => executar(() => salvar(valor))}
               />
               {item !== 'nova' && (
                 <View style={base.entre}>
-                  <Pressable
-                    style={styles.acao}
-                    accessibilityRole="button"
-                    onPress={() => executar(() => salvar({ ...item, feita: !item.feita }))}
-                  >
-                    <Text style={[tipo.rotulo, { color: cores.ciano }]}>
-                      {item.feita ? 'Reabrir' : 'Concluir'}
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    style={styles.acao}
-                    accessibilityRole="button"
-                    onPress={() => executar(() => excluir(item.id))}
-                  >
-                    <Text style={[tipo.rotulo, { color: cores.perigo }]}>Excluir</Text>
-                  </Pressable>
+                  <Botao
+                    variante="secundario"
+                    desativado={ocupado}
+                    texto={item.feita ? 'Reabrir' : 'Concluir'}
+                    aoPressionar={() => executar(() => salvar({ ...item, feita: !item.feita }))}
+                  />
+                  <Botao
+                    variante="ghost"
+                    icone="apagar"
+                    destrutivo
+                    desativado={ocupado}
+                    texto="Excluir"
+                    aoPressionar={() => executar(() => excluir(item.id))}
+                  />
                 </View>
               )}
             </ScrollView>
@@ -143,18 +141,23 @@ export function EditorAtividade({ item, data, fechar }: Props) {
   );
 }
 const styles = StyleSheet.create({
-  fundo: { flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end' },
+  fundo: { flex: 1, justifyContent: 'flex-end' },
   painel: {
     alignSelf: 'center',
     maxHeight: '100%',
     width: '100%',
     maxWidth: 608,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    paddingHorizontal: 20,
-    paddingTop: 10,
+    borderTopLeftRadius: raio.lg,
+    borderTopRightRadius: raio.lg,
+    paddingHorizontal: espaco.xl,
+    paddingTop: espaco.sm,
   },
-  alca: { alignSelf: 'center', width: 40, height: 4, borderRadius: 4, marginBottom: 4 },
-  area: { gap: 20, paddingTop: 10, paddingBottom: 8 },
-  acao: { minHeight: 48, justifyContent: 'center' },
+  alca: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: raio.full,
+    marginBottom: espaco.xs,
+  },
+  area: { gap: espaco.xl, paddingTop: espaco.sm, paddingBottom: espaco.sm },
 });

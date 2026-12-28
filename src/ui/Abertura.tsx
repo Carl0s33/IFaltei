@@ -1,8 +1,8 @@
+import { espaco, fontes } from '@/theme/design-system';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { useTema } from '@/theme/TemaContext';
-import { fontes } from '@/theme/tipografia';
 
 export function Abertura({ concluir }: { concluir: (mostrar: boolean) => void }) {
   const { cores } = useTema();
@@ -48,9 +48,9 @@ export function Abertura({ concluir }: { concluir: (mostrar: boolean) => void })
     <Animated.View
       accessibilityViewIsModal
       onLayout={() => SplashScreen.hide()}
-      style={[styles.fundo, { backgroundColor: cores.fundo, opacity: Animated.subtract(1, saida) }]}
+      style={[styles.fundo, { backgroundColor: cores.bg, opacity: Animated.subtract(1, saida) }]}
     >
-      <View style={[styles.icone, { backgroundColor: cores.primaria }]}>
+      <View style={[styles.icone, { backgroundColor: cores.accent }]}>
         {[primeira, segunda, terceira].map((v, i) => (
           <Animated.View
             key={[53, 38, 24][i]}
@@ -58,7 +58,7 @@ export function Abertura({ concluir }: { concluir: (mostrar: boolean) => void })
               styles.barra,
               {
                 height: [53, 38, 24][i],
-                backgroundColor: cores.sobrePrimaria,
+                backgroundColor: cores.accentContrast,
                 opacity: v,
                 transform: [{ scaleY: v }],
               },
@@ -70,7 +70,7 @@ export function Abertura({ concluir }: { concluir: (mostrar: boolean) => void })
         style={[
           styles.nome,
           {
-            color: cores.texto,
+            color: cores.textPrimary,
             opacity: nome,
             transform: [
               { translateY: nome.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) },
@@ -88,19 +88,19 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 18,
+    gap: espaco.lg,
     zIndex: 10,
   },
   icone: {
     width: 96,
     height: 96,
-    borderRadius: 24,
+    borderRadius: 96 / 4,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'flex-end',
-    gap: 5,
-    paddingBottom: 21,
+    gap: 96 * 0.05,
+    paddingBottom: 96 * 0.22,
   },
-  barra: { width: 14, borderRadius: 5, transformOrigin: 'bottom' },
+  barra: { width: 14, borderRadius: 96 * 0.05, transformOrigin: 'bottom' },
   nome: { fontFamily: fontes.titulo, fontSize: 40, letterSpacing: -2 },
 });

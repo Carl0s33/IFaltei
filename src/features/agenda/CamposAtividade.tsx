@@ -1,20 +1,21 @@
+import { Entrada } from '@/ui/Entrada';
+import { espaco, raio, tipo } from '@/theme/design-system';
 import { Text, Pressable, TextInput, View, StyleSheet } from 'react-native';
 import { useTema } from '@/theme/TemaContext';
-import { tipo } from '@/theme/tipografia';
 import { base } from '@/ui/estilos';
 import { Icone } from '@/ui/Icone';
 import { deslocar, dataLocal, type Atividade } from './calendario';
 type Props = { valor: Atividade; alterar: (valor: Atividade) => void; escolher: () => void };
 export function CamposAtividade({ valor, alterar, escolher }: Props) {
   const { cores } = useTema();
-  const rotulo = [styles.rotulo, { color: cores.secundario }];
+  const rotulo = [styles.rotulo, { color: cores.textSecondary }];
   const campo = [
     styles.campo,
-    { color: cores.texto, borderColor: cores.linha, backgroundColor: cores.fundo },
+    { color: cores.textPrimary, borderColor: cores.borderStrong, backgroundColor: cores.bg },
   ];
   return (
     <>
-      <View style={[styles.tipos, { backgroundColor: cores.fundo }]}>
+      <View style={[styles.tipos, { backgroundColor: cores.bg }]}>
         {(['Atividade', 'Prova'] as const).map((nome) => {
           const ativo = valor.tipo === nome;
           return (
@@ -26,15 +27,17 @@ export function CamposAtividade({ valor, alterar, escolher }: Props) {
               style={[
                 styles.opcao,
                 ativo && {
-                  backgroundColor: cores.fundoSeguro,
-                  borderColor: cores.ativo,
+                  backgroundColor: cores.surfaceOverlay,
+                  borderColor: cores.accent,
                   borderWidth: 1,
                 },
               ]}
             >
-              <Text style={[tipo.rotulo, { color: ativo ? cores.ativo : cores.secundario }]}>
-                {nome}
-              </Text>
+              <Entrada key={String(ativo)}>
+                <Text style={[tipo.rotulo, { color: ativo ? cores.accent : cores.textSecondary }]}>
+                  {nome}
+                </Text>
+              </Entrada>
             </Pressable>
           );
         })}
@@ -45,7 +48,7 @@ export function CamposAtividade({ valor, alterar, escolher }: Props) {
           accessibilityLabel="Título"
           style={campo}
           placeholder={valor.tipo === 'Prova' ? 'Ex. Prova de cálculo' : 'Ex. Entregar relatório'}
-          placeholderTextColor={cores.secundario}
+          placeholderTextColor={cores.textSecondary}
           value={valor.titulo}
           onChangeText={(titulo) => alterar({ ...valor, titulo })}
         />
@@ -53,10 +56,10 @@ export function CamposAtividade({ valor, alterar, escolher }: Props) {
       <View>
         <Text style={rotulo}>Matéria</Text>
         <Pressable accessibilityRole="button" onPress={escolher} style={[campo, base.entre]}>
-          <Text style={[base.tela, tipo.corpo, { color: cores.texto }]}>
+          <Text style={[base.tela, tipo.corpo, { color: cores.textPrimary }]}>
             {valor.materia || 'Selecionar matéria'}
           </Text>
-          <Icone nome="baixo" tamanho={16} cor={cores.secundario} />
+          <Icone nome="baixo" tamanho={16} cor={cores.textSecondary} />
         </Pressable>
       </View>
       <View style={styles.linha}>
@@ -69,9 +72,9 @@ export function CamposAtividade({ valor, alterar, escolher }: Props) {
               style={base.acao}
               onPress={() => alterar({ ...valor, data: deslocar(valor.data, -1) })}
             >
-              <Icone nome="anterior" tamanho={16} cor={cores.ativo} />
+              <Icone nome="anterior" tamanho={16} cor={cores.accent} />
             </Pressable>
-            <Text style={[tipo.rotulo, { color: cores.texto }]}>
+            <Text style={[tipo.rotulo, { color: cores.textPrimary }]}>
               {dataLocal(valor.data).toLocaleDateString('pt-BR')}
             </Text>
             <Pressable
@@ -80,7 +83,7 @@ export function CamposAtividade({ valor, alterar, escolher }: Props) {
               style={base.acao}
               onPress={() => alterar({ ...valor, data: deslocar(valor.data, 1) })}
             >
-              <Icone nome="proximo" tamanho={16} cor={cores.ativo} />
+              <Icone nome="proximo" tamanho={16} cor={cores.accent} />
             </Pressable>
           </View>
         </View>
@@ -90,7 +93,7 @@ export function CamposAtividade({ valor, alterar, escolher }: Props) {
             accessibilityLabel="Hora opcional"
             keyboardType="number-pad"
             placeholder="HH:MM"
-            placeholderTextColor={cores.secundario}
+            placeholderTextColor={cores.textSecondary}
             style={campo}
             value={valor.hora}
             onChangeText={(texto) => {
@@ -107,17 +110,23 @@ export function CamposAtividade({ valor, alterar, escolher }: Props) {
   );
 }
 const styles = StyleSheet.create({
-  rotulo: { ...tipo.rotulo, marginBottom: 6 },
-  campo: { ...tipo.corpo, padding: 12, borderWidth: 1, borderRadius: 14, minHeight: 52 },
-  tipos: { ...base.linha, padding: 4, borderRadius: 16 },
+  rotulo: { ...tipo.rotulo, marginBottom: espaco.sm },
+  campo: {
+    ...tipo.corpo,
+    padding: espaco.md,
+    borderWidth: 1,
+    borderRadius: raio.md,
+    minHeight: 52,
+  },
+  tipos: { ...base.linha, padding: espaco.xs, borderRadius: raio.lg },
   opcao: {
     flex: 1,
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: raio.md,
   },
-  linha: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  linha: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md },
   dia: { flexGrow: 2, flexBasis: 186 },
   hora: { flexGrow: 1, flexBasis: 104 },
   data: { ...base.entre, gap: 0, padding: 0 },

@@ -84,7 +84,7 @@ As rotas encaminham para telas organizadas por domínio. Os componentes usam Sty
 
 - [Cliente HTTP](src/integracoes/api.ts)
 - [Calendário](src/features/agenda/calendario.ts)
-- [Temas](src/theme/cores.ts)
+- [Guia do design system](docs/design-system.md) e [tokens dos temas](src/theme/design-system.ts)
 - [Autenticação](src/features/autenticacao/useLogin.ts)
 
 ## Qualidade

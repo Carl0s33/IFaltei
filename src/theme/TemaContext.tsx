@@ -1,9 +1,12 @@
+import { AccessibilityInfo } from 'react-native';
+import { elevacao, coresDaPaleta, opcoes, type Paleta } from '@/theme/design-system';
 import { createContext, useContext, useState, useEffect, type PropsWithChildren } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { coresDaPaleta, opcoes, type Paleta } from './paletas';
 const chave = 'ifaltei.aparencia';
 const padrao = { paleta: 'ifaltei' as Paleta, escura: true };
 type Tema = {
+  reduzir: boolean;
+  sombra: ReturnType<typeof elevacao>;
   cores: ReturnType<typeof coresDaPaleta>;
   modoPreto: boolean;
   escura: boolean;
@@ -15,6 +18,20 @@ type Tema = {
 const Contexto = createContext<Tema | null>(null);
 export function ProvedorTema({ children }: PropsWithChildren) {
   const [preferencia, definir] = useState(padrao);
+  const [reduzir, reduzirMovimento] = useState(false);
+  useEffect(() => {
+    let montado = true;
+    const ouvir = AccessibilityInfo.addEventListener('reduceMotionChanged', reduzirMovimento);
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((valor) => {
+        if (montado) reduzirMovimento(valor);
+      })
+      .catch(() => undefined);
+    return () => {
+      montado = false;
+      ouvir.remove();
+    };
+  }, []);
   const [pronto, iniciar] = useState(false);
   useEffect(() => {
     let ativo = true;
@@ -43,9 +60,11 @@ export function ProvedorTema({ children }: PropsWithChildren) {
     <Contexto.Provider
       value={{
         modoPreto,
+        reduzir,
         paleta,
         escura,
         cores: coresDaPaleta(paleta, escura),
+        sombra: elevacao(modoPreto, paleta === 'contraste'),
         selecionar: (p) => salvar({ ...preferencia, paleta: p }),
         restaurar: () => salvar(padrao),
         alternarTema: () => salvar({ ...preferencia, escura: !escura }),

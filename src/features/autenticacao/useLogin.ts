@@ -148,5 +148,5 @@ export function useLogin() {
       : erro
         ? 'Tentar novamente'
         : 'Preparando acesso…';
-  return { entrar, erro, texto };
+  return { entrar, erro, texto, carregando: ocupado || (!pedido && !erro) };
 }

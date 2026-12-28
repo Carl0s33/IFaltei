@@ -1,39 +1,136 @@
-import { Pressable, Text, StyleSheet, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { espaco, fontes, medidas, raio, tempo, tipo } from '@/theme/design-system';
 import { useTema } from '@/theme/TemaContext';
-import { tipo } from '@/theme/tipografia';
-import { raio } from '@/theme/tokens';
-type Props = { texto: string; ativo: boolean; selecionar: () => void; redondo?: boolean };
-export function Filtro({ texto, ativo, selecionar, redondo }: Props) {
+import { useTransicao } from './movimento';
+
+type Props<T extends string> = {
+  opcoes: readonly T[];
+  valor: T;
+  selecionar: (opcao: T) => void;
+  contagem?: (opcao: T) => number;
+  marcador?: (opcao: T) => string | undefined;
+};
+
+export function Filtro<T extends string>({
+  opcoes,
+  valor,
+  selecionar,
+  contagem,
+  marcador,
+}: Props<T>) {
   const { cores } = useTema();
-  const { width } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
+  const [largura, medir] = useState(0);
+  const indice = useTransicao(opcoes.indexOf(valor), tempo.rota);
+  const item = largura / opcoes.length;
+  const amplo = item >= 82 * fontScale;
+  const empilhar = largura > 0 && item < (contagem ? 78 : 64) * fontScale;
+  const compacto = contagem && !empilhar && item < 114 * fontScale;
+
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: ativo }}
-      onPress={selecionar}
-      style={[
-        styles.filtro,
-        redondo && styles.redondo,
-        width < 390 && styles.compacto,
-        {
-          backgroundColor: ativo ? cores.fundoSeguro : cores.superficie,
-          borderColor: ativo ? cores.ativo : cores.linha,
-        },
-      ]}
+    <View
+      style={[styles.base, { backgroundColor: cores.surface, borderColor: cores.borderSubtle }]}
     >
-      <Text style={[tipo.rotulo, { color: ativo ? cores.ativo : cores.secundario }]}>{texto}</Text>
-    </Pressable>
+      <View
+        onLayout={({ nativeEvent }) => medir(nativeEvent.layout.width)}
+        style={!empilhar && styles.linha}
+      >
+        {largura > 0 && !empilhar && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.indicador,
+              { backgroundColor: cores.tint, borderColor: cores.accent },
+              {
+                width: item,
+                bottom: 0,
+                transform: [{ translateX: Animated.multiply(indice, item) }],
+              },
+            ]}
+          />
+        )}
+        {opcoes.map((opcao) => {
+          const ativo = valor === opcao;
+          const total = contagem?.(opcao);
+          const cor = amplo && marcador?.(opcao);
+          return (
+            <Pressable
+              key={opcao}
+              accessibilityRole="button"
+              accessibilityState={{ selected: ativo }}
+              onPress={() => selecionar(opcao)}
+              style={({ pressed }) => [
+                styles.opcao,
+                !empilhar && styles.flex,
+                compacto && styles.compacto,
+                empilhar &&
+                  ativo && {
+                    backgroundColor: cores.tint,
+                    borderWidth: 1,
+                    borderColor: cores.accent,
+                  },
+                pressed && !ativo && { backgroundColor: cores.surfaceOverlay },
+              ]}
+            >
+              {cor ? <View style={[styles.ponto, { backgroundColor: cor }]} /> : null}
+              <Text
+                style={[
+                  amplo && !compacto ? tipo.legenda : tipo.detalhe,
+                  { color: ativo ? cores.accent : cores.textSecondary },
+                  ativo && styles.ativo,
+                ]}
+              >
+                {opcao}
+              </Text>
+              {total !== undefined && (
+                <View
+                  style={[
+                    styles.contador,
+                    { backgroundColor: ativo ? cores.accent : cores.surfaceOverlay },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      tipo.micro,
+                      styles.ativo,
+                      { color: ativo ? cores.accentContrast : cores.textSecondary },
+                    ]}
+                  >
+                    {total}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
   );
 }
+
 const styles = StyleSheet.create({
-  filtro: {
-    minHeight: 44,
-    paddingHorizontal: 11,
-    borderWidth: 1,
-    borderRadius: 14,
-    justifyContent: 'center',
+  base: { borderRadius: raio.md, borderWidth: 1, padding: espaco.xs },
+  linha: { flexDirection: 'row' },
+  flex: { flex: 1 },
+  indicador: { position: 'absolute', top: 0, left: 0, borderRadius: raio.sm, borderWidth: 1 },
+  opcao: {
+    minHeight: medidas.toque,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: espaco.xs,
+    borderRadius: raio.sm,
   },
-  redondo: { borderRadius: raio.total },
-  compacto: { paddingHorizontal: 7 },
+  ponto: { width: espaco.sm, height: espaco.sm, borderRadius: raio.full },
+  compacto: { flexDirection: 'column', paddingVertical: espaco.xs },
+  contador: {
+    minWidth: 20,
+    minHeight: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: espaco.xs,
+    borderRadius: raio.full,
+  },
+  ativo: { fontFamily: fontes.seminegrito },
 });
